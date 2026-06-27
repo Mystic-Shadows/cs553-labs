@@ -305,10 +305,10 @@ Graduate students should complete this additional feature:
 
 Add validation so:
 
-- `name` must be a non-empty string.
-- `quantity` must be a number greater than or equal to zero.
-- Invalid `POST /items` and `PUT /items/:id` requests return status code `400`.
-- Invalid requests return a JSON error response.
+- `name` must be a non-empty string. [X]
+- `quantity` must be a number greater than or equal to zero. [X]
+- Invalid `POST /items` [X] and `PUT /items/:id` [X] requests return status code `400`. [X]
+- Invalid requests return a JSON error response. [X]
 
 Graduate students must also add automated tests for invalid input.
 

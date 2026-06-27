@@ -2,7 +2,7 @@ openapi: 3.0.3
 info:
   title: Lab 3 Item API
   version: 1.0.0
-  description: TODO - briefly describe this API.
+  description: This API keeps an inventory of items.
 
 servers:
   - url: http://localhost:3000
@@ -22,22 +22,152 @@ paths:
                   status:
                     type: string
                     example: ok
-
-  # TODO: Document GET /items.
-  # TODO: Document POST /items.
-  # TODO: Document GET /items/{id}.
-  # TODO: Document PUT /items/{id}.
-  # TODO: Document DELETE /items/{id}.
-  #
-  # Remember:
-  # - Express routes use :id, such as /items/:id.
-  # - OpenAPI paths use {id}, such as /items/{id}.
-  #
-  # You may define schemas under components/schemas if you want to avoid
-  # repeating the same object structure many times.
+  /items:
+    get:
+      summary: Gets the list of all items
+      responses:
+        "200":
+          description: List of all items
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Item"
+    post:
+      summary: Inserts an item into the 'items' inventory
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ItemInput"
+      responses:
+        "201":
+          description: Successfully created entry
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Item"
+        "400":
+          description: Request Issue (Missing Fields, Invalid Type, Invalid Data)
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  error:
+                    type: string
+                    example: Missing Fields
+  /items/{id}:
+    get:
+      summary: Gets the item with the supplied id
+      parameters:
+        - name: id
+          in: path
+          required: true
+          description: The item ID from the URL path.
+          schema:
+            type: integer
+            example: 1
+      responses:
+        "200":
+          description: The requested item
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Item"
+        "404":
+          description: Item with supplied id does not exist
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ItemNotFound"
+    put:
+      summary: updates an item into the 'items' inventory
+      parameters:
+        - name: id
+          in: path
+          required: true
+          description: The item ID from the URL path.
+          schema:
+            type: integer
+            example: 1
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ItemInput"
+      responses:
+        "200":
+          description: Successfully updated entry
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Item"
+        "400":
+          description: Request Issue (Missing Fields, Invalid Type, Invalid Data)
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  error:
+                    type: string
+                    example: Missing Fields
+        "404":
+          description: Item with supplied id does not exist
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ItemNotFound"
+    delete:
+      summary: Deletes the item with the supplied id
+      parameters:
+        - name: id
+          in: path
+          required: true
+          description: The item ID from the URL path.
+          schema:
+            type: integer
+            example: 1
+      responses:
+        "204":
+          description: The requested item has been deleted
+        "404":
+          description: Item with supplied id does not exist
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ItemNotFound"
 
 components:
   schemas:
-  # TODO: Define an Item schema with id, name, and quantity.
-  # TODO: Define an ItemInput schema with name and quantity.
-  # TODO: Define an ErrorResponse schema with an error message.
+    Item:
+      type: object
+      properties:
+        id:
+          type: integer
+          example: 1
+        name:
+          type: string
+          example: "bolt"
+        quantity:
+          type: integer
+          example: 2
+    ItemInput:
+      type: object
+      properties:
+        name:
+          type: string
+          example: "bolt"
+        quantity:
+          type: integer
+          example: 2
+    ItemNotFound:
+      type: object
+      properties:
+        error:
+          type: string
+          example: Item not found
