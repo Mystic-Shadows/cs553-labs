@@ -1,44 +1,56 @@
 <!doctype html>
 <html lang="en">
-  <head>
+<head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Lab 5 Client</title>
     <link rel="stylesheet" href="./styles.css">
-  </head>
-  <body>
+</head>
+<body>
     <main class="page">
-      <section class="panel">
-        <h1>Lab 5 Inventory Client</h1>
-        <p>
-          This starter client can load items and create a new item. Extend it
-          as you add more API routes.
-        </p>
+        <section class="panel">
+            <h1>Lab 5 Inventory Client</h1>
+            <p>
+                Basic Form for interacting with the Simple Inventory System
+            </p>
 
-        <div class="actions">
-          <button id="load-items" type="button">Load Items</button>
-        </div>
+            <h2>Item Editor</h2>
 
-        <form id="add-item-form">
-          <label>
-            Name
-            <input id="item-name" name="name" type="text" required>
-          </label>
+            <p id="editing-identity" class="status">Editing: New Item</p>
 
-          <label>
-            Quantity
-            <input id="item-quantity" name="quantity" type="number" min="0" required>
-          </label>
+            <form id="add-item-form">
+                <p id="name-label" class="status">Name: New Name</p>
+                <input id="item-name" name="name" type="text" required>
+                <p id="quantity-label" class="status">Quantity: New Quantity</p>
+                <input id="item-quantity" name="quantity" type="number" min="0" required>
+                <p id="department-label" class="status">Department: New Department</p>
+                <input id="item-department" name="department" type="text" required>
+                <button type="submit">Commit Item</button>
+            </form>
+            <button id="reset-edit" type="button">Reset Item</button>
 
-          <button type="submit">Add Item</button>
-        </form>
+            <h2>Item Loader</h2>
+            <p>
+                Leave filters blank to select all.
+            </p>
+            <div class="actions">
+                <button id="load-items" type="button">Load Items</button>
+                <div class="department-filter">
+                    <label style="display: block; text-align: center;">Department Filter</label>
+                    <input id="load-items-department" name="department-filter" type="text">
+                </div>
+                <div class="id-filter">
+                    <label style="display: block; text-align: center;">ID Filter</label>
+                    <input id="load-items-id" name="id-filter" type="number">
+                </div>
+            </div>
 
-        <p id="status" class="status">Ready.</p>
+            <p id="status" class="status">Ready.</p>
 
-        <ul id="items" class="items"></ul>
-      </section>
+            <ul id="items" class="items"></ul>
+        </section>
     </main>
 
     <script type="module" src="./app.js"></script>
-  </body>
+</body>
 </html>

@@ -6,152 +6,293 @@ const { Pool } = pg;
 
 const PORT = process.env.PORT || 3000;
 
+console.log(process.env.PGHOST ?? "127.0.0.1")
+console.log(Number(process.env.PGPORT ?? 5434))
+console.log(process.env.PGDATABASE ?? "lab05")
+console.log(process.env.PGUSER ?? "postgres")
+console.log(process.env.PGPASSWORD ?? "postgres")
+
 const pool = new Pool({
-  host: process.env.PGHOST ?? "127.0.0.1",
-  port: Number(process.env.PGPORT ?? 5433),
-  database: process.env.PGDATABASE ?? "lab05",
-  user: process.env.PGUSER ?? "postgres",
-  password: process.env.PGPASSWORD ?? "postgres"
+    host: process.env.PGHOST ?? "127.0.0.1",
+    port: Number(process.env.PGPORT ?? 5434),
+    database: process.env.PGDATABASE ?? "lab05",
+    user: process.env.PGUSER ?? "postgres",
+    password: process.env.PGPASSWORD ?? "postgres"
+    //connectionString: "postgresql://postgres:postgres@localhost:5433/lab05-postgres"
 });
 
 export function createApp() {
-  const app = express();
+    const app = express();
 
-  app.use(express.json());
+    app.use(express.json());
 
-  app.use(cors({
-    origin: [
-      "http://localhost:5173",
-      "http://127.0.0.1:5173"
-    ]
-  }));
+    app.use(cors({
+        origin: [
+            "http://localhost:5173",
+            "http://127.0.0.1:5173"
+        ]
+    }));
 
-  app.get("/health", async (req, res) => {
-    try {
-      await pool.query("SELECT 1");
-      res.json({ status: "ok" });
-    } catch (error) {
-      console.error("Health check failed:", error);
-      res.status(500).json({
-        status: "error",
-        message: "Database connection failed."
-      });
-    }
-  });
+    app.get("/health", async (req, res) => {
+        try {
+            await pool.query("SELECT 1");
+            res.json({ status: "ok" });
+        } catch (error) {
+            console.error("Health check failed:", error);
+            res.status(500).json({
+                status: "error",
+                message: "Database connection failed."
+            });
+        }
+    });
 
-  // Starter route: return every item from the database.
-  app.get("/api/items", async (req, res) => {
-    try {
-      const result = await pool.query(`
-        SELECT id, name, quantity
+    // Starter route: return every item from the database.
+    app.get("/api/items", async (req, res) => {
+
+        const department = req.query?.department?.trim();
+
+        console.log(`GET department=${department}`);
+
+        var query = `
+        SELECT id, name, quantity, department
         FROM items
         ORDER BY id ASC
-      `);
+      `
 
-      res.json({ items: result.rows });
-    } catch (error) {
-      console.error("Failed to load items:", error);
-      res.status(500).json({
-        error: "Internal Server Error",
-        message: "Failed to load items."
-      });
-    }
-  });
+        if (department) {
+            query = `
+        SELECT id, name, quantity, department
+        FROM items
+        WHERE department = '${department}'
+        ORDER BY id ASC
+      `
+        }
 
-  // Starter route: create one item so the client can demonstrate a write.
-  app.post("/api/items", async (req, res) => {
-    const name = req.body?.name?.trim();
-    const quantity = Number(req.body?.quantity);
+        try {
+            const result = await pool.query(query);
 
-    if (!name || !Number.isInteger(quantity) || quantity < 0) {
-      return res.status(400).json({
-        error: "Bad Request",
-        message: "A name and non-negative integer quantity are required."
-      });
-    }
+            res.status(200).json({ items: result.rows });
+        } catch (error) {
+            console.error("Failed to load items:", error);
+            res.status(500).json({
+                error: "Internal Server Error",
+                message: "Failed to load items."
+            });
+        }
+    });
 
-    try {
-      const result = await pool.query(
-        `
-          INSERT INTO items (name, quantity)
-          VALUES ($1, $2)
-          RETURNING id, name, quantity
+    // Starter route: create one item so the client can demonstrate a write.
+    app.post("/api/items", async (req, res) => {
+        const name = req.body?.name?.trim();
+        const department = req.body?.department?.trim();
+        const quantity = Number(req.body?.quantity);
+
+        console.log(`POST name=${name} department=${department} quantity=${quantity}`);
+
+        if (!name || !department || !Number.isInteger(quantity) || quantity < 0) {
+            return res.status(400).json({
+                error: "Bad Request",
+                message: "A name, department, and non-negative integer quantity are required."
+            });
+        }
+
+        try {
+            const result = await pool.query(
+                `
+          INSERT INTO items (name, quantity, department)
+          VALUES ($1, $2, $3)
+          RETURNING id, name, quantity, department
         `,
-        [name, quantity]
-      );
+                [name, quantity, department]
+            );
 
-      res.status(201).json({ item: result.rows[0] });
-    } catch (error) {
-      console.error("Failed to add item:", error);
-      res.status(500).json({
-        error: "Internal Server Error",
-        message: "Failed to add item."
-      });
-    }
-  });
+            res.status(201).json({ item: result.rows[0] });
+        } catch (error) {
+            console.error("Failed to add item:", error);
+            res.status(500).json({
+                error: "Internal Server Error",
+                message: "Failed to add item."
+            });
+        }
+    });
 
-  // TODO: Return one item by ID.
-  app.get("/api/items/:id", (req, res) => {
-    res.status(501).json({ error: "Not implemented yet" });
-  });
+    // TODO: Return one item by ID.
+    app.get("/api/items/:id", async (req, res) => {
+        const id = req.params.id;
+        const department = req.query?.department?.trim();
 
-  // TODO: Replace one item by ID.
-  app.put("/api/items/:id", (req, res) => {
-    res.status(501).json({ error: "Not implemented yet" });
-  });
+        console.log(`GET:${id} department=${department}`);
 
-  // TODO: Partially update one item by ID.
-  app.patch("/api/items/:id", (req, res) => {
-    res.status(501).json({ error: "Not implemented yet" });
-  });
+        var query = `
+        SELECT id, name, quantity, department
+        FROM items
+        WHERE id=${id}
+      `
 
-  // TODO: Delete one item by ID.
-  app.delete("/api/items/:id", (req, res) => {
-    res.status(501).json({ error: "Not implemented yet" });
-  });
+        if (department) {
+            query = `
+        SELECT id, name, quantity, department
+        FROM items
+        WHERE department='${department}' AND id=${id}
+      `
+        }
 
-  app.use((req, res) => {
-    res.status(404).json({ error: "Not found" });
-  });
+        try {
+            const result = await pool.query(query);
 
-  return app;
+            res.status(200).json({ items: result.rows });
+        } catch (error) {
+            console.error("Failed to load items:", error);
+            res.status(500).json({
+                error: "Internal Server Error",
+                message: "Failed to load items."
+            });
+        }
+
+    });
+
+    // Replace one item by ID.
+    app.put("/api/items/:id", async (req, res) => {
+        const id = req.params.id;
+        const name = req.body?.name?.trim();
+        const department = req.body?.department?.trim();
+        const quantity = Number(req.body?.quantity);
+
+        console.log(`PUT:${id} name=${name} department=${department} quantity=${quantity}`);
+
+        if (!name || !department || !Number.isInteger(quantity) || quantity < 0) {
+            return res.status(400).json({
+                error: "Bad Request",
+                message: "A name, department, and non-negative integer quantity are required."
+            });
+        }
+
+        try {
+            const result = await pool.query(
+                `
+          UPDATE items
+          SET name='${name}', department='${department}', quantity=${quantity}
+          WHERE id=${id}
+          RETURNING id, name, quantity, department
+        `,
+            );
+
+            res.status(201).json({ item: result.rows[0] });
+        } catch (error) {
+            console.error("Failed to add item:", error);
+            res.status(500).json({
+                error: "Internal Server Error",
+                message: "Failed to add item."
+            });
+        }
+    });
+
+    // Partially update one item by ID.
+    app.patch("/api/items/:id", async (req, res) => {
+        const id = req.params.id;
+        const name = req.body?.name?.trim();
+        const department = req.body?.department?.trim();
+        const quantity = Number(req.body?.quantity);
+
+        console.log(`PATCH:${id} name=${name} department=${department} quantity=${quantity}`);
+
+        var query = `UPDATE items SET`
+
+        var needsComma = false;
+
+        if (name) {
+            query += ` name='${name}'`
+            needsComma = true;
+        }
+
+        if (department) {
+            if (needsComma) { query += `,`; }
+            query += ` department='${department}'`
+            needsComma = true;
+        }
+
+        if (quantity && Number.isInteger(quantity) && quantity < 0) {
+            if (needsComma) { query += `,`; }
+            query += ` quantity=${quantity}`
+        }
+
+        query += ` WHERE id=${id} RETURNING id, name, quantity, department`
+
+        try {
+            const result = await pool.query(query);
+
+            res.status(201).json({ items: result.rows });
+        } catch (error) {
+            console.error("Failed to load items:", error);
+            res.status(500).json({
+                error: "Internal Server Error",
+                message: "Failed to load items."
+            });
+        }
+    });
+
+    // Delete one item by ID.
+    app.delete("/api/items/:id", async (req, res) => {
+        const id = req.params.id;
+
+        console.log(`DELETE:${id}`);
+
+        var query = `DELETE FROM items WHERE id=${id}`
+
+        try {
+            await pool.query(query);
+
+            res.status(204).end();
+        } catch (error) {
+            console.error("Failed to load items:", error);
+            res.status(500).json({
+                error: "Internal Server Error",
+                message: "Failed to load items."
+            });
+        }
+    });
+
+    app.use((req, res) => {
+        res.status(404).json({ error: "Not found" });
+    });
+
+    return app;
 }
 
 export async function initializeDatabase() {
-  await pool.query(`
+    await pool.query(`
     CREATE TABLE IF NOT EXISTS items (
       id SERIAL PRIMARY KEY,
       name TEXT NOT NULL,
-      quantity INTEGER NOT NULL CHECK (quantity >= 0)
+      quantity INTEGER NOT NULL CHECK (quantity >= 0),
+      department TEXT NOT NULL DEFAULT 'NA'
     )
   `);
 
-  const { rows } = await pool.query("SELECT COUNT(*)::int AS count FROM items");
+    const { rows } = await pool.query("SELECT COUNT(*)::int AS count FROM items");
 
-  if (rows[0].count === 0) {
-    await pool.query(
-      `
-        INSERT INTO items (name, quantity)
-        VALUES ($1, $2), ($3, $4), ($5, $6)
+    if (rows[0].count === 0) {
+        await pool.query(
+            `
+        INSERT INTO items (name, quantity, department)
+        VALUES ($1, $2, $3), ($4, $5, $6), ($7, $8, $9)
       `,
-      ["Keyboard", 10, "Mouse", 5, "Monitor", 3]
-    );
-  }
+            ["Keyboard", 10, "IT", "Mouse", 5, "IT", "Monitor", 3, "IT"]
+        );
+    }
 }
 
-const isMainModule = process.argv[1] === new URL(import.meta.url).pathname;
+if (true) {
+    const app = createApp();
 
-if (isMainModule) {
-  const app = createApp();
-
-  initializeDatabase()
-    .then(() => {
-      app.listen(PORT, () => {
-        console.log(`Lab 5 API listening on http://localhost:${PORT}`);
-      });
-    })
-    .catch((error) => {
-      console.error("Server startup failed:", error);
-      process.exit(1);
-    });
+    initializeDatabase()
+        .then(() => {
+            app.listen(PORT, () => {
+                console.log(`Lab 5 API listening on http://localhost:${PORT}`);
+            });
+        })
+        .catch((error) => {
+            console.error("Server startup failed:", error);
+            process.exit(1);
+        });
 }

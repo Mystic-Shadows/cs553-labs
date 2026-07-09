@@ -63,12 +63,12 @@ Use the starter as a base and extend it.
 
 At minimum, implement the following additional routes:
 
-| Method | Route | Description |
-|---|---|---|
-| GET | `/api/items/:id` | Return one item by ID |
-| PUT | `/api/items/:id` | Replace one item |
-| PATCH | `/api/items/:id` | Partially update one item |
-| DELETE | `/api/items/:id` | Delete one item |
+| Method | Route | Description | Completed
+|---|---|---|---|
+| GET | `/api/items/:id` | Return one item by ID | Yes
+| PUT | `/api/items/:id` | Replace one item | Yes
+| PATCH | `/api/items/:id` | Partially update one item | Yes
+| DELETE | `/api/items/:id` | Delete one item | Yes
 
 Your implementation should:
 
@@ -108,11 +108,11 @@ If you finish early, choose one small extension:
 
 - add a second resource such as categories, tags, or projects
 - relate two resources with a foreign key
-- add filtering or search to one route
+- add filtering or search to one route <- This one
 - add a second client-side interaction beyond load/create
 
 Graduate students should complete at least one extension and document it in
-their starter README.
+their starter README. COMPLETE
 
 ## Running the Starter
 

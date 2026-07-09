@@ -21,27 +21,31 @@ Postgres is exposed on:
 postgres://postgres:postgres@localhost:5433/lab05
 ```
 
-## What Already Works
+## Routes and Client Connection
 
-- Postgres runs in Docker.
-- The Express server connects to Postgres.
-- The server creates and seeds an `items` table on startup.
-- `GET /health`, `GET /api/items`, and `POST /api/items` are implemented.
-- The browser client can load items and add a new item.
+| Method | Route | Description | Query Enabled | Relation to Client
+|---|---|---|---
+| GET | `/api/items` | Returns all items | Yes, can query on Department | 
+| POST | `/api/items` | Makes a new item | No | 
+| GET | `/api/items/:id` | Return one item by ID |Yes, can query on Department | 
+| PUT | `/api/items/:id` | Replace one item | No | 
+| PATCH | `/api/items/:id` | Partially update one item | No | 
+| DELETE | `/api/items/:id` | Delete one item | No | 
 
-## What You Need to Add
+### Route Return Codes/Values
 
-- `GET /api/items/:id`
-- `PUT /api/items/:id`
-- `PATCH /api/items/:id`
-- `DELETE /api/items/:id`
-- Better validation and error handling
-- Client-side UI for at least some of the new routes
+`GET /api/items/:id`
+- Test
+
+`PUT /api/items/:id`
+
+`PATCH /api/items/:id`
+
+`DELETE /api/items/:id`
 
 ## Graduate Extension
 
-Add one more resource or relationship, such as categories, projects, or tags,
-and connect it to the database.
+Added the Department column to the database and enabled filtering on it. See prior section for more.
 
 ## Reflection Answers
 
