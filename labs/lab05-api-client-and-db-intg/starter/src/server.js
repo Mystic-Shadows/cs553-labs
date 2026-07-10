@@ -140,12 +140,16 @@ export function createApp() {
         try {
             const result = await pool.query(query);
 
-            res.status(200).json({ items: result.rows });
+            if (result.rows.length == 0) {
+                res.status(404).json({ error: "Item not found" });
+            } else {
+                res.status(200).json({ items: result.rows });
+            }
         } catch (error) {
-            console.error("Failed to load items:", error);
+            console.error("Failed to load item:", error);
             res.status(500).json({
                 error: "Internal Server Error",
-                message: "Failed to load items."
+                message: "Failed to load item."
             });
         }
 
@@ -176,13 +180,17 @@ export function createApp() {
           RETURNING id, name, quantity, department
         `,
             );
-
-            res.status(201).json({ item: result.rows[0] });
+            if (result.rows.length == 0) {
+                res.status(404).json({ error: "Item not found" });
+            } else {
+                res.status(200).json({ item: result.rows[0] });
+            }
+            
         } catch (error) {
-            console.error("Failed to add item:", error);
+            console.error("Failed to put item:", error);
             res.status(500).json({
                 error: "Internal Server Error",
-                message: "Failed to add item."
+                message: "Failed to put item."
             });
         }
     });
@@ -196,8 +204,14 @@ export function createApp() {
 
         console.log(`PATCH:${id} name=${name} department=${department} quantity=${quantity}`);
 
-        var query = `UPDATE items SET`
+        if (!name && !department && (!Number.isInteger(quantity) || quantity < 0)) {
+            return res.status(400).json({
+                error: "Bad Request",
+                message: "A name, department, or non-negative integer quantity is required."
+            });
+        }
 
+        var query = `UPDATE items SET`
         var needsComma = false;
 
         if (name) {
@@ -221,12 +235,16 @@ export function createApp() {
         try {
             const result = await pool.query(query);
 
-            res.status(201).json({ items: result.rows });
+            if (result.rows.length == 0) {
+                res.status(404).json({ error: "Item not found" });
+            } else {
+                res.status(200).json({ item: result.rows[0] });
+            }
         } catch (error) {
-            console.error("Failed to load items:", error);
+            console.error("Failed to patch items:", error);
             res.status(500).json({
                 error: "Internal Server Error",
-                message: "Failed to load items."
+                message: "Failed to patch items."
             });
         }
     });
@@ -240,14 +258,17 @@ export function createApp() {
         var query = `DELETE FROM items WHERE id=${id}`
 
         try {
-            await pool.query(query);
-
-            res.status(204).end();
+            const repsonse = await pool.query(query);
+            if (repsonse.rowCount == 0) {
+                res.status(404).json({ error: "Item not found" });
+            } else {
+                res.status(204).end();
+            }
         } catch (error) {
-            console.error("Failed to load items:", error);
+            console.error("Failed to delete item:", error);
             res.status(500).json({
                 error: "Internal Server Error",
-                message: "Failed to load items."
+                message: "Failed to delete item."
             });
         }
     });

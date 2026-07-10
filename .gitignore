@@ -25,3 +25,7 @@ build/
 Thumbs.db
 .idea/
 .vscode/
+
+# Student's Junk
+package-lock.json
+*.vs/

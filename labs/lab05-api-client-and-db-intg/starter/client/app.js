@@ -124,17 +124,21 @@ async function loadItems() {
 
         const response = await fetch(command);
 
-        if (!response.ok) {
+        if (response.status == 404) {
+            setStatus("No items matching the filters");
+        } else if (!response.ok) {
             throw new Error(`GET /api/items failed with status ${response.status}`);
+        } else {
+            const data = await response.json();
+            renderItems(data.items);
+            if (data.items.length != 0) {
+                setStatus("Items loaded.");
+            } else {
+                setStatus("No items matching the filters");
+            }
         }
 
-        const data = await response.json();
-        renderItems(data.items);
-        if (data.items.length != 0) {
-            setStatus("Items loaded.");
-        } else {
-            setStatus("No items matching the filters");
-        }
+
         
     } catch (error) {
         setStatus(error.message);
